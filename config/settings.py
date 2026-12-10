@@ -29,6 +29,12 @@ FPS: int = 60
 MAX_FRAME_TIME: float = 0.1  # plafond du dt (s) : evite les sauts si la fenetre gele
 WINDOW_TITLE: str = "AimToLearn"
 HUD_HEIGHT: int = 70  # bandeau d'infos en haut, exclu de la zone de jeu
+# Police Nunito (licence OFL, voir assets/fonts/OFL.txt). Dans l'exe, PyInstaller
+# recopie le dossier assets/fonts a cote du code (option --add-data)
+FONT_PATH: Path = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "Nunito-Bold.ttf"
+# Les tailles du code ont ete reglees pour la police par defaut de pygame : a taille
+# egale, Nunito est plus large. Ce facteur redonne a peu pres la meme largeur de texte
+FONT_SCALE: float = 0.75
 
 # --- Regles ---
 TARGETS_PER_LEVEL: int = 15
@@ -61,17 +67,27 @@ STORAGE_KEY_PREFIX: str = "aimtolearn_"
 # --- Couleurs : point unique a modifier pour de futurs skins ---
 COLORS: dict[str, tuple[int, ...]] = {
     "background": (24, 28, 38),
+    "background_top": (30, 38, 62),  # degrade vertical du fond
+    "background_bottom": (16, 14, 28),
     "hud": (36, 42, 56),
+    "panel": (40, 48, 72, 170),  # cartes semi-transparentes (bilans, scores)
+    "panel_border": (78, 90, 124),
+    "shadow": (8, 9, 16),
     "text": (235, 235, 240),
     "text_dim": (150, 155, 170),
     "target": (240, 90, 70),
+    "target_light": (255, 150, 125),  # coeur des formes non circulaires
+    "target_ring": (255, 245, 240),  # anneaux blancs de la cible ronde
     "target_outline": (255, 255, 255),
     "timer": (255, 210, 80),
+    "timer_track": (60, 66, 90),  # cercle complet sous l'arc du temps restant
     "drop_zone": (90, 200, 120),
     "hit": (90, 220, 120),
     "miss": (230, 70, 70),
     "button": (60, 110, 200),
     "button_hover": (80, 135, 230),
+    "button_border": (120, 165, 245),  # lisere clair qui donne du relief au bouton
+    "button_shadow": (20, 34, 74),
     "button_disabled": (50, 56, 70),
     "overlay": (0, 0, 0, 180),
     "scrollbar": (70, 80, 100),

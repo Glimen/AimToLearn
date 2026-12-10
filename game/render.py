@@ -11,6 +11,9 @@ from lib.geometry import shape_polygon
 OUTLINE_WIDTH = 3
 TIMER_GAP = 8  # ecart entre la cible et l'arc du compte a rebours (px)
 TIMER_WIDTH = 4
+SHADOW_RATIO = 0.05  # decalage de l'ombre portee, en part de la taille de la forme
+DETAIL_MIN_SIZE = 30  # en dessous, forme unie : anneaux et coeur seraient illisibles
+INNER_RATIO = 0.55  # taille du coeur clair des formes polygonales
 
 
 def draw_shape(
@@ -22,7 +25,10 @@ def draw_shape(
     color: tuple[int, ...],
     outline: tuple[int, ...] | None = None,
 ) -> None:
-    """Dessine une forme pleine, avec un contour optionnel.
+    """Dessine une forme pleine avec ombre portee, decor interieur et contour optionnel.
+
+    Le decor (anneaux de cible pour le cercle, coeur clair pour les polygones) reste
+    a l'interieur de la forme : la zone cliquable visible ne change pas.
 
     Args:
         surface: Surface cible.
@@ -33,13 +39,25 @@ def draw_shape(
         color: Couleur de remplissage.
         outline: Couleur du contour (None = pas de contour).
     """
+    detailed = size >= DETAIL_MIN_SIZE
+    shadow = max(2.0, size * SHADOW_RATIO)
     if shape == "circle":
-        pygame.draw.circle(surface, color, (x, y), size / 2)
+        r = size / 2
+        pygame.draw.circle(surface, COLORS["shadow"], (x, y + shadow), r)
+        pygame.draw.circle(surface, color, (x, y), r)
+        if detailed:
+            # Cible de tir : anneau blanc, anneau rouge, mouche blanche
+            pygame.draw.circle(surface, COLORS["target_ring"], (x, y), r * 0.68)
+            pygame.draw.circle(surface, color, (x, y), r * 0.5)
+            pygame.draw.circle(surface, COLORS["target_ring"], (x, y), r * 0.2)
         if outline:
-            pygame.draw.circle(surface, outline, (x, y), size / 2, OUTLINE_WIDTH)
+            pygame.draw.circle(surface, outline, (x, y), r, OUTLINE_WIDTH)
         return
     points = shape_polygon(shape, x, y, size)
+    pygame.draw.polygon(surface, COLORS["shadow"], [(px, py + shadow) for px, py in points])
     pygame.draw.polygon(surface, color, points)
+    if detailed:
+        pygame.draw.polygon(surface, COLORS["target_light"], shape_polygon(shape, x, y, size * INNER_RATIO))
     if outline:
         pygame.draw.polygon(surface, outline, points, OUTLINE_WIDTH)
 
@@ -59,6 +77,8 @@ def draw_target(surface: pygame.Surface, target: Target, offset_y: float, show_t
         radius = target.size / 2 + TIMER_GAP
         rect = pygame.Rect(0, 0, radius * 2, radius * 2)
         rect.center = (round(target.x), round(y))
+        # Cercle complet en fond : on voit d'un coup d'oeil la part de temps deja ecoulee
+        pygame.draw.circle(surface, COLORS["timer_track"], rect.center, radius, TIMER_WIDTH)
         # Arc partant du haut, qui se vide dans le sens horaire
         start = math.pi / 2
         pygame.draw.arc(surface, COLORS["timer"], rect, start, start + 2 * math.pi * target.remaining_ratio, TIMER_WIDTH)

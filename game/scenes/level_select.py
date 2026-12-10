@@ -7,7 +7,7 @@ from config.settings import COLORS, SCREEN_WIDTH
 from game.scene_manager import Scene, SceneManager
 from game.scoring import Session
 from lib.storage import load_progress
-from lib.ui import Button, draw_text
+from lib.ui import Button, draw_background, draw_text, draw_title
 
 COLUMN_OFFSET = 200  # ecart horizontal entre le centre de l'ecran et chaque colonne
 BUTTON_WIDTH = 370
@@ -50,9 +50,9 @@ class LevelSelectScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Titre, grille des niveaux et bouton retour."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         cx = SCREEN_WIDTH // 2
-        draw_text(surface, "Choisis ton niveau de départ", 56, COLORS["highlight"], center=(cx, 70))
+        draw_title(surface, "Choisis ton niveau de départ", 56, COLORS["highlight"], center=(cx, 70))
         draw_text(
             surface, "Réussis un niveau pour débloquer le suivant", 28, COLORS["text_dim"], center=(cx, 115)
         )

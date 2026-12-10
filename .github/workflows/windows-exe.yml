@@ -28,11 +28,11 @@ jobs:
 
       # Memes options que build_windows.bat (le .bat passe par le lanceur "py",
       # qui ne choisit pas forcement le Python installe par setup-python).
-      # --paths / --add-data : paquet du splash et sa police
+      # --paths / --add-data : paquet du splash et sa police, police du jeu (assets/fonts)
       - name: Build exe
         run: |
           pip install "pygame-ce>=2.5" pyinstaller
-          pyinstaller --noconfirm --clean --onefile --windowed --name AimToLearn --paths vendor/copper_tortoise_identity --add-data "vendor/copper_tortoise_identity/copper_tortoise_splash/fonts;copper_tortoise_splash/fonts" main.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name AimToLearn --paths vendor/copper_tortoise_identity --add-data "vendor/copper_tortoise_identity/copper_tortoise_splash/fonts;copper_tortoise_splash/fonts" --add-data "assets/fonts;assets/fonts" main.py
 
       - uses: actions/upload-artifact@v7
         with:

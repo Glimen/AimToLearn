@@ -8,7 +8,11 @@ from game.progress import unlock_after
 from game.scene_manager import Scene, SceneManager
 from game.scoring import LevelScore, Session
 from lib.storage import load_progress, save_progress
-from lib.ui import Button, draw_text
+from lib.ui import Button, draw_background, draw_panel, draw_text, draw_title
+
+
+# Carte derriere le detail des scores (de la precision au score global)
+STATS_PANEL = pygame.Rect(0, 185, 820, 240)
 
 
 def percent(ratio: float) -> str:
@@ -65,26 +69,27 @@ class LevelResultScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Titre, detail des scores et boutons."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         cx = SCREEN_WIDTH // 2
         s = self.score
         level = LEVELS[self.level_index]
-        draw_text(surface, f"Niveau {self.level_index + 1} : {level.name}", 50, COLORS["text"], center=(cx, 70))
+        draw_title(surface, f"Niveau {self.level_index + 1} : {level.name}", 50, COLORS["text"], center=(cx, 70))
         if s.passed:
-            draw_text(surface, "Niveau réussi !", 60, COLORS["hit"], center=(cx, 140))
+            draw_title(surface, "Niveau réussi !", 60, COLORS["hit"], center=(cx, 140))
         else:
-            draw_text(surface, "Pas encore...", 60, COLORS["miss"], center=(cx, 140))
+            draw_title(surface, "Pas encore...", 60, COLORS["miss"], center=(cx, 140))
 
         lines = [
             f"Précision : {percent(s.precision)}  ({s.clicks_on_target} bons clics sur {s.clicks})",
             f"Cibles touchées : {s.hits} / {s.total_targets}  (ratées : {s.missed})",
             f"Vitesse : {percent(s.speed)}",
         ]
+        draw_panel(surface, STATS_PANEL.move(cx - STATS_PANEL.w // 2, 0))
         y = 220
         for line in lines:
             draw_text(surface, line, 36, COLORS["text"], center=(cx, y))
             y += 46
-        draw_text(surface, f"Score global : {percent(s.global_score)}", 56, COLORS["highlight"], center=(cx, y + 30))
+        draw_title(surface, f"Score global : {percent(s.global_score)}", 56, COLORS["highlight"], center=(cx, y + 30))
         if not s.passed:
             needed = f"Il faut plus de {percent(PASS_THRESHOLD)} pour passer au niveau suivant."
             draw_text(surface, needed, 30, COLORS["text_dim"], center=(cx, 500))

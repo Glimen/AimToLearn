@@ -1,16 +1,82 @@
-"""Briques d'interface : polices, texte, boutons."""
+"""Briques d'interface : polices, texte, fond, cartes, boutons."""
 
 from functools import lru_cache
 
 import pygame
 
-from config.settings import COLORS
+from config.settings import COLORS, FONT_PATH, FONT_SCALE
+from lib.logger import get_logger
+
+logger = get_logger(__name__)
+
+BUTTON_RADIUS = 14
+BUTTON_SHADOW_OFFSET = 5  # decalage vertical de l'ombre sous un bouton (px)
+BUTTON_HOVER_GROW = 6  # agrandissement d'un bouton survole (px)
+PANEL_RADIUS = 18
 
 
 @lru_cache(maxsize=None)
 def get_font(size: int) -> pygame.font.Font:
-    """Retourne la police par defaut a la taille demandee (mise en cache)."""
-    return pygame.font.Font(None, size)
+    """Retourne la police du jeu a la taille demandee (mise en cache).
+
+    Args:
+        size: Taille exprimee dans l'echelle de la police par defaut de pygame
+            (convertie par FONT_SCALE pour garder la meme largeur de texte).
+    """
+    try:
+        return pygame.font.Font(FONT_PATH, round(size * FONT_SCALE))
+    except (FileNotFoundError, OSError) as e:
+        # Fichier absent du paquet (build incomplet) : le jeu reste jouable
+        logger.error("Police %s introuvable, police par defaut utilisee : %s", FONT_PATH, e)
+        return pygame.font.Font(None, size)
+
+
+@lru_cache(maxsize=None)
+def _gradient(width: int, height: int) -> pygame.Surface:
+    """Fond en degrade vertical, calcule une seule fois par taille d'ecran."""
+    gradient = pygame.Surface((width, height))
+    top, bottom = COLORS["background_top"], COLORS["background_bottom"]
+    for y in range(height):
+        t = y / max(1, height - 1)
+        color = [round(a + (b - a) * t) for a, b in zip(top, bottom)]
+        pygame.draw.line(gradient, color, (0, y), (width - 1, y))
+    return gradient
+
+
+def draw_background(surface: pygame.Surface) -> None:
+    """Remplit l'ecran avec le fond en degrade."""
+    surface.blit(_gradient(*surface.get_size()), (0, 0))
+
+
+def draw_panel(surface: pygame.Surface, rect: pygame.Rect) -> None:
+    """Dessine une carte semi-transparente a bords arrondis (fond des bilans et scores)."""
+    # La transparence exige une surface intermediaire : draw.rect ignore l'alpha
+    panel = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(panel, COLORS["panel"], panel.get_rect(), border_radius=PANEL_RADIUS)
+    surface.blit(panel, rect.topleft)
+    pygame.draw.rect(surface, COLORS["panel_border"], rect, 2, border_radius=PANEL_RADIUS)
+
+
+def draw_title(surface: pygame.Surface, text: str, size: int, color: tuple[int, ...], **anchor: object) -> pygame.Rect:
+    """Dessine un titre avec une ombre portee pour le detacher du fond.
+
+    Args:
+        surface: Surface cible.
+        text: Titre a afficher.
+        size: Taille de police.
+        color: Couleur RGB du titre.
+        **anchor: Ancrage passe a Rect (ex. center=(x, y)).
+
+    Returns:
+        Le rectangle occupe par le titre (hors ombre).
+    """
+    font = get_font(size)
+    rendered = font.render(text, True, color)
+    rect = rendered.get_rect(**anchor)
+    offset = max(2, size // 20)  # ombre proportionnelle a la taille du titre
+    surface.blit(font.render(text, True, COLORS["shadow"]), rect.move(offset, offset))
+    surface.blit(rendered, rect)
+    return rect
 
 
 def draw_text(surface: pygame.Surface, text: str, size: int, color: tuple[int, ...], **anchor: object) -> pygame.Rect:
@@ -79,12 +145,17 @@ class Button:
         )
 
     def draw(self, surface: pygame.Surface) -> None:
-        """Dessine le bouton, plus clair au survol, grise s'il est desactive."""
+        """Dessine le bouton en relief, plus clair et plus grand au survol, plat et grise s'il est desactive.
+
+        Seul le dessin grossit au survol : la zone cliquable reste self.rect.
+        """
         if not self.enabled:
-            color, text_color = COLORS["button_disabled"], COLORS["text_dim"]
-        elif self.rect.collidepoint(pygame.mouse.get_pos()):
-            color, text_color = COLORS["button_hover"], COLORS["text"]
-        else:
-            color, text_color = COLORS["button"], COLORS["text"]
-        pygame.draw.rect(surface, color, self.rect, border_radius=10)
-        draw_text(surface, self.label, 34, text_color, center=self.rect.center)
+            pygame.draw.rect(surface, COLORS["button_disabled"], self.rect, border_radius=BUTTON_RADIUS)
+            draw_text(surface, self.label, 34, COLORS["text_dim"], center=self.rect.center)
+            return
+        hovered = self.rect.collidepoint(pygame.mouse.get_pos())
+        face = self.rect.inflate(BUTTON_HOVER_GROW, BUTTON_HOVER_GROW) if hovered else self.rect
+        pygame.draw.rect(surface, COLORS["button_shadow"], face.move(0, BUTTON_SHADOW_OFFSET), border_radius=BUTTON_RADIUS)
+        pygame.draw.rect(surface, COLORS["button_hover" if hovered else "button"], face, border_radius=BUTTON_RADIUS)
+        pygame.draw.rect(surface, COLORS["button_border"], face, 2, border_radius=BUTTON_RADIUS)
+        draw_text(surface, self.label, 34, COLORS["text"], center=face.center)

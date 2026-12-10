@@ -6,12 +6,15 @@ from config.levels import LEVELS
 from config.settings import COLORS, SCREEN_WIDTH
 from game.scene_manager import Scene, SceneManager
 from lib.storage import load_entries
-from lib.ui import Button, draw_text
+from lib.ui import Button, draw_background, draw_panel, draw_text, draw_title
 
 ROW_HEIGHT = 40
 TABLE_TOP = 160
 # Abscisses des colonnes : rang, nom, points, niveaux
-COLUMNS = (320, 400, 820, 960)
+COLUMNS = (275, 355, 775, 915)
+# Carte derriere le tableau : bords gauche et droit, haut (au-dessus des en-tetes)
+PANEL_LEFT, PANEL_RIGHT, PANEL_TOP = 235, 1045, 105
+PANEL_MIN_ROWS = 4  # hauteur minimale, qui couvre aussi le message "aucun score"
 
 
 class ScoreboardScene(Scene):
@@ -33,11 +36,18 @@ class ScoreboardScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """En-tete puis une ligne par score."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         cx = SCREEN_WIDTH // 2
-        draw_text(surface, "Meilleurs scores", 64, COLORS["highlight"], center=(cx, 70))
+        draw_title(surface, "Meilleurs scores", 64, COLORS["highlight"], center=(cx, 70))
+        # La carte s'arrete sous la derniere ligne : pas de grand vide avec peu de scores
+        rows = max(len(self.entries), PANEL_MIN_ROWS)
+        bottom = TABLE_TOP + 10 + rows * ROW_HEIGHT
+        draw_panel(surface, pygame.Rect(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT - PANEL_LEFT, bottom - PANEL_TOP))
         if not self.entries:
-            draw_text(surface, "Aucun score pour l'instant. À toi de jouer !", 36, COLORS["text_dim"], center=(cx, 300))
+            draw_text(
+                surface, "Aucun score pour l'instant. À toi de jouer !", 36, COLORS["text_dim"],
+                center=((PANEL_LEFT + PANEL_RIGHT) // 2, (PANEL_TOP + bottom) // 2),
+            )
         else:
             headers = ("#", "Nom", "Points", "Niveaux")
             for x, header in zip(COLUMNS, headers):

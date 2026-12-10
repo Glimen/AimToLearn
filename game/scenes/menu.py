@@ -5,7 +5,7 @@ import pygame
 from config.settings import COLORS, IS_WEB, SCREEN_WIDTH
 from game.scene_manager import Scene, SceneManager
 from game.scoring import Session
-from lib.ui import Button, draw_text
+from lib.ui import Button, draw_background, draw_text, draw_title
 
 
 class MenuScene(Scene):
@@ -40,9 +40,9 @@ class MenuScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Titre et boutons."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         cx = SCREEN_WIDTH // 2
-        draw_text(surface, "AimToLearn", 110, COLORS["highlight"], center=(cx, 170))
+        draw_title(surface, "AimToLearn", 110, COLORS["highlight"], center=(cx, 170))
         draw_text(surface, "Apprends à maîtriser ta souris", 38, COLORS["text_dim"], center=(cx, 250))
         for button in (self.play_button, self.select_button, self.scores_button, self.quit_button):
             if button is not None:

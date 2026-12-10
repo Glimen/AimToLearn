@@ -9,9 +9,10 @@ from game.scene_manager import Scene, SceneManager
 from game.scenes.level_result import percent
 from game.scoring import Session
 from lib.storage import load_entries, save_entries
-from lib.ui import Button, draw_text
+from lib.ui import Button, draw_background, draw_panel, draw_text, draw_title
 
 CURSOR_BLINK = 0.5  # demi-periode du clignotement du curseur de saisie (s)
+SUMMARY_PANEL = pygame.Rect(0, 118, 760, 290)  # carte derriere le detail et le score total
 
 
 class SessionResultScene(Scene):
@@ -67,21 +68,22 @@ class SessionResultScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Scores de la session puis zone de saisie."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         cx = SCREEN_WIDTH // 2
         s = self.summary
-        draw_text(surface, "Bilan de la session", 64, COLORS["text"], center=(cx, 70))
+        draw_title(surface, "Bilan de la session", 64, COLORS["text"], center=(cx, 70))
         lines = [
             f"Niveaux réussis : {s.levels_passed} / {len(LEVELS)}",
             f"Précision : {percent(s.precision)}",
             f"Cibles touchées : {percent(s.completion)}",
             f"Vitesse : {percent(s.speed)}",
         ]
+        draw_panel(surface, SUMMARY_PANEL.move(cx - SUMMARY_PANEL.w // 2, 0))
         y = 150
         for line in lines:
             draw_text(surface, line, 36, COLORS["text"], center=(cx, y))
             y += 44
-        draw_text(surface, f"Score total : {s.points} points", 60, COLORS["highlight"], center=(cx, y + 35))
+        draw_title(surface, f"Score total : {s.points} points", 60, COLORS["highlight"], center=(cx, y + 35))
 
         if self.can_register:
             draw_text(surface, "Nouveau record ! Tape ton nom :", 36, COLORS["text"], center=(cx, 470))

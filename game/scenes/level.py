@@ -9,15 +9,17 @@ from config.levels import GESTURE_DRAG, GESTURE_RIGHT_CLICK, GESTURE_SCROLL, LEV
 from config.settings import COLORS, END_OF_LEVEL_DELAY, HUD_HEIGHT, SCREEN_HEIGHT, SCREEN_WIDTH
 from game import round as rnd
 from game.demo import GestureDemo
+from game.effects import ParticleBurst
 from game.render import draw_drop_zone, draw_grid, draw_lit_cell, draw_shape, draw_target
 from game.scene_manager import Scene, SceneManager
 from game.scoring import Session, compute_level_score
 from lib.geometry import Area
-from lib.ui import draw_text, wrap_text
+from lib.ui import draw_background, draw_text, draw_title, wrap_text
 
 MARKER_DURATION = 0.35  # duree de l'anneau affiche a chaque clic (s)
 MESSAGE_DURATION = 1.5  # duree d'affichage d'un message d'aide (s)
 SCROLLBAR_WIDTH = 14
+PROGRESS_HEIGHT = 5  # barre de progression au bas du bandeau (px)
 DEMO_PANEL_SIZE = (720, 250)  # panneau de demonstration de l'ecran de consigne
 
 SHAPE_LABELS = {"circle": "le cercle", "square": "le carré", "triangle": "le triangle", "star": "l'étoile"}
@@ -57,6 +59,7 @@ class LevelScene(Scene):
         self.demo = GestureDemo(self.level, self.round.fixed_shape)
         self.end_timer = 0.0
         self.markers: list[_Marker] = []
+        self.particles = ParticleBurst()
         self.message = ""
         self.message_timer = 0.0
 
@@ -88,9 +91,11 @@ class LevelScene(Scene):
         sound = OUTCOME_SOUNDS.get(outcome)
         if sound:
             self.manager.sounds.play(sound)
-        if pos is not None and outcome in (rnd.HIT, rnd.MISS, rnd.DECOY, rnd.WRONG_BUTTON):
-            color = COLORS["hit"] if outcome == rnd.HIT else COLORS["miss"]
-            self.markers.append(_Marker(pos[0], pos[1], color))
+        if pos is not None and outcome == rnd.HIT:
+            # Cible touchee : gerbe aux couleurs de la cible, plus gratifiante qu'un anneau
+            self.particles.burst(pos[0], pos[1], (COLORS["target"], COLORS["target_ring"], COLORS["highlight"]))
+        elif pos is not None and outcome in (rnd.MISS, rnd.DECOY, rnd.WRONG_BUTTON):
+            self.markers.append(_Marker(pos[0], pos[1], COLORS["miss"]))
         message = self._message_for(outcome)
         if message:
             self.message, self.message_timer = message, MESSAGE_DURATION
@@ -115,6 +120,7 @@ class LevelScene(Scene):
         for marker in self.markers:
             marker.age += dt
         self.markers = [m for m in self.markers if m.age < MARKER_DURATION]
+        self.particles.update(dt)
         self.message_timer = max(0.0, self.message_timer - dt)
         if not self.started:
             self.demo.update(dt)
@@ -145,7 +151,7 @@ class LevelScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         """Zone de jeu, bandeau, puis consigne par-dessus si le niveau n'a pas commence."""
-        surface.fill(COLORS["background"])
+        draw_background(surface)
         offset = self.round.scroll_offset
         # Tout ce qui est dans le monde du niveau est coupe au bord de la zone de jeu
         surface.set_clip(pygame.Rect(self.viewport))
@@ -166,6 +172,7 @@ class LevelScene(Scene):
         for marker in self.markers:
             radius = 6 + marker.age / MARKER_DURATION * 24
             pygame.draw.circle(surface, marker.color, (marker.x, marker.y), radius, 3)
+        self.particles.draw(surface)
         if self.level.gesture == GESTURE_SCROLL:
             self._draw_scrollbar(surface)
         self._draw_hud(surface)
@@ -176,6 +183,11 @@ class LevelScene(Scene):
         """Bandeau : niveau, progression, cibles ratees, aide contextuelle."""
         pygame.draw.rect(surface, COLORS["hud"], (0, 0, SCREEN_WIDTH, HUD_HEIGHT))
         stats = self.round.stats
+        # Barre de progression : part des cibles deja traitees (touchees ou ratees)
+        bar_y = HUD_HEIGHT - PROGRESS_HEIGHT
+        pygame.draw.rect(surface, COLORS["timer_track"], (0, bar_y, SCREEN_WIDTH, PROGRESS_HEIGHT))
+        done_width = round(SCREEN_WIDTH * stats.resolved / stats.total_targets)
+        pygame.draw.rect(surface, COLORS["highlight"], (0, bar_y, done_width, PROGRESS_HEIGHT))
         current = min(stats.resolved + 1, stats.total_targets)
         title = f"Niveau {self.level_index + 1}/{len(LEVELS)} : {self.level.name}"
         draw_text(surface, title, 30, COLORS["text"], midleft=(20, 22))
@@ -220,7 +232,7 @@ class LevelScene(Scene):
         overlay.fill(COLORS["overlay"])
         surface.blit(overlay, (0, 0))
         cx = SCREEN_WIDTH // 2
-        draw_text(surface, f"Niveau {self.level_index + 1} : {self.level.name}", 64, COLORS["highlight"], center=(cx, 110))
+        draw_title(surface, f"Niveau {self.level_index + 1} : {self.level.name}", 64, COLORS["highlight"], center=(cx, 110))
         y = 175
         for line in wrap_text(self.level.instruction, 36, SCREEN_WIDTH - 300):
             draw_text(surface, line, 36, COLORS["text"], center=(cx, y))
