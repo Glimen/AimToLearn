@@ -6,6 +6,13 @@ dans `version.py` et prend +1 à chaque commit depuis la 0.0.6.
 
 ## [Non publié]
 
+### Maintenance
+- Intégration continue : la version web se compile et se publie à chaque push sans les
+  tests, lancés en local ; la release les lance avant de construire l'exe (un échec
+  bloque la release)
+
+## [0.1.0] — 2026-12-12
+
 ### Jeu
 - 11 nouveaux niveaux, rangés du plus simple au plus dur parmi les anciens (24 niveaux en
   tout) : les bords, dans l'ordre, feu rouge feu vert, l'info-bulle, le menu (clic droit puis
@@ -27,9 +34,6 @@ dans `version.py` et prend +1 à chaque commit depuis la 0.0.6.
   possible dans la fenêtre en gardant ses proportions
 
 ### Maintenance
-- Intégration continue : la version web se compile et se publie à chaque push sans les
-  tests, lancés en local ; la release les lance avant de construire l'exe (un échec
-  bloque la release)
 - `version.py` : seule source de la version ; le build de l'exe (`release.yml`, ex-`windows-exe.yml`)
   refuse un tag différent de la version
 - Dépendances figées (`pygame-ce`, `pygbag`, `pyinstaller`) dans `requirements.txt`, le
