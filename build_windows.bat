@@ -12,7 +12,8 @@ if not exist .venv-win (
 )
 call .venv-win\Scripts\activate.bat || goto :error
 python -m pip install --quiet --upgrade pip || goto :error
-python -m pip install --quiet "pygame-ce>=2.5" pyinstaller || goto :error
+REM Memes versions que requirements.txt
+python -m pip install --quiet pygame-ce==2.5.8 pyinstaller==6.22.3 || goto :error
 
 REM --onefile : un seul .exe a distribuer ; --windowed : pas de console noire
 REM --paths / --add-data : paquet du splash (sous-module) et sa police, police du

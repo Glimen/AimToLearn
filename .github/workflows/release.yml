@@ -1,5 +1,6 @@
 # Build de l'exe Windows (PyInstaller).
-# - Sur un tag de version (ex. v1.0) : l'exe est joint a une Release GitHub.
+# - Sur un tag de version vX.Y.Z, egal a __version__ de version.py (sinon rien n'est
+#   publie) : l'exe est joint a une Release GitHub.
 # - En lancement manuel : l'exe est seulement disponible en artefact du run.
 name: Exe Windows
 
@@ -22,6 +23,17 @@ jobs:
           submodules: true
           token: ${{ secrets.SPLASH_REPO_TOKEN }}
 
+      # Tag vX.Y.Z = version du code (CONVENTIONS.md du studio), en lancement sur un tag seulement
+      - name: Version du jeu
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' version.py)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME different de la version du jeu ($version) : mettre a jour version.py"
+            exit 1
+          fi
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -31,7 +43,7 @@ jobs:
       # --paths / --add-data : paquet du splash et sa police, police du jeu (assets/fonts)
       - name: Build exe
         run: |
-          pip install "pygame-ce>=2.5" pyinstaller
+          pip install pygame-ce==2.5.8 pyinstaller==6.22.3  # memes versions que requirements.txt
           pyinstaller --noconfirm --clean --onefile --windowed --name AimToLearn --paths vendor/copper_tortoise_identity --add-data "vendor/copper_tortoise_identity/copper_tortoise_splash/fonts;copper_tortoise_splash/fonts" --add-data "assets/fonts;assets/fonts" main.py
 
       - uses: actions/upload-artifact@v7

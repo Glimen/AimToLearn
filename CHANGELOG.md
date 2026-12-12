@@ -1,0 +1,53 @@
+# Changelog — AimToLearn
+
+Une section par version publiée (tag `vX.Y.Z`, exe Windows joint à la release GitHub), la plus
+récente en haut ; ce qui n'est pas encore tagué va dans `[Non publié]`. La version du jeu vit
+dans `version.py` et prend +1 à chaque commit depuis la 0.0.6.
+
+## [Non publié]
+
+### Jeu
+- Bilan de niveau : le bouton « Terminer » devient « Abandonner »
+
+### Maintenance
+- `version.py` : seule source de la version ; le build de l'exe (`release.yml`, ex-`windows-exe.yml`)
+  refuse un tag différent de la version
+- Dépendances figées (`pygame-ce`, `pygbag`, `pyinstaller`) dans `requirements.txt`, le
+  workflow de release et `build_windows.bat`
+- `README.md`, `CLAUDE.md`, ce `CHANGELOG.md` et `.gitattributes` commun aux projets du studio
+
+## [0.0.5] — 2026-12-12
+
+- Tutoriels : la démonstration du geste joue la même gerbe de particules que le jeu quand la
+  cible est touchée, à la place de l'anneau vert
+- Page d'accueil web : le message d'invite s'affiche enfin avec ses accents
+
+## [0.0.4] — 2026-12-12
+
+- Nouveau look : police Nunito, fond en dégradé, titres avec ombre, cartes derrière les bilans
+  et les scores, boutons en relief agrandis au survol
+- Cibles en anneaux ou en coeur clair avec ombre portée, gerbe de particules quand une cible
+  est touchée, barre de progression du niveau
+- Splash Copper Tortoise en v1.2.0 (tortue redessinée, titre en dégradé)
+
+## [0.0.3] — 2026-09-27
+
+- Splash Copper Tortoise au lancement ; page d'accueil web aux couleurs du splash
+- Seuil de réussite d'un niveau à 65 %
+- Niveaux 12 et 13 : quadrillage dont une case s'allume (14 px puis 7 px)
+- « Épreuve finale » renommée « Le grand défi » ; niveau 5 : cibles visibles 4 s au lieu de 6
+
+## [0.0.2] — 2026-09-26
+
+- Choix du niveau de départ parmi les niveaux atteints ; seule une partie commencée au
+  niveau 1 entre au tableau des scores
+- Niveau 8 : forme à chercher annoncée et unique pour tout le niveau, sans compte à rebours
+  quand il y a des leurres
+
+## [0.0.1] — 2026-09-26
+
+- Premier jet : 11 niveaux progressifs pour apprendre la souris (taille, mouvement, durée de
+  vie, formes, double-clic, clic droit, glisser-déposer, molette), démonstration du geste
+  avant chaque niveau, scores de précision, de vitesse (loi de Fitts) et global, tableau des
+  meilleurs scores
+- Version navigateur (pygbag, GitHub Pages) et exe Windows (PyInstaller)

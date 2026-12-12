@@ -1,2 +1,19 @@
-# Les scripts batch doivent garder des fins de ligne Windows pour cmd.exe
+# Fichier commun aux projets Copper Tortoise (voir CONVENTIONS.md, section Git).
+# Texte : LF dans le dépôt comme sur le disque (développement sous WSL, CI Linux).
+* text=auto eol=lf
+# Scripts Windows : CRLF, sinon cmd.exe lit mal certaines lignes
 *.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Binaires : ni conversion de fin de ligne ni diff texte
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.zip binary
+*.exe binary
+*.pck binary

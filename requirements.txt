@@ -1,5 +1,6 @@
+# Versions figees (CONVENTIONS.md du studio) : celles du venv de developpement et de la CI.
 # Moteur du jeu (fork communautaire de pygame, meme API) - Python 3.10+
-pygame-ce>=2.5
+pygame-ce==2.5.8
 # Outils de build, inutiles pour jouer :
-pygbag        # export navigateur
-pyinstaller   # exe Windows (voir build_windows.bat, a lancer sous Windows)
+pygbag==0.9.3          # export navigateur (meme version que .github/workflows/web.yml)
+pyinstaller==6.22.3    # exe Windows (voir build_windows.bat, a lancer sous Windows)
