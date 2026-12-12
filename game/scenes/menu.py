@@ -5,6 +5,7 @@ import pygame
 from config.settings import COLORS, IS_WEB, SCREEN_WIDTH
 from game.scene_manager import Scene, SceneManager
 from game.scoring import Session
+from game.tortoise import draw_tortoise
 from lib.ui import Button, draw_background, draw_text, draw_title
 
 
@@ -47,3 +48,5 @@ class MenuScene(Scene):
         for button in (self.play_button, self.select_button, self.scores_button, self.quit_button):
             if button is not None:
                 button.draw(surface)
+        # Tortue du studio qui passe de temps en temps en bas de l'ecran (game/tortoise.py)
+        draw_tortoise(surface, pygame.time.get_ticks() / 1000)

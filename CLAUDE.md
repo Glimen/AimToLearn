@@ -51,7 +51,10 @@ aux projets du studio : `CONVENTIONS.md` du dépôt du splash (copper_tortoise_i
 - Splash Copper Tortoise en **sous-module git** `vendor/copper_tortoise_identity`, figé sur
   le tag v1.2.0 (pygbag n'installe pas de paquet depuis un dépôt git privé). Variante
   asynchrone `play_splash_async`. Mettre à jour : passer le sous-module sur un nouveau tag
-- Tortue cachée (règle du studio) : pas encore faite dans ce jeu
+- Tortue cachée (règle du studio) : `game/tortoise.py`, une petite tortue terrestre qui
+  traverse le bas du menu principal en 45 s, 12 s après le lancement puis toutes les
+  110 s. Purement décorative, position calculée à partir du temps écoulé ; appelée en une
+  ligne par `MenuScene.draw`
 
 ## Environnement local
 
