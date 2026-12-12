@@ -54,7 +54,8 @@ aux projets du studio : `CONVENTIONS.md` du dépôt du splash (copper_tortoise_i
 - Tortue cachée (règle du studio) : `game/tortoise.py`, une petite tortue terrestre qui
   traverse le bas du menu principal en 45 s, 12 s après le lancement puis toutes les
   110 s. Purement décorative, position calculée à partir du temps écoulé ; appelée en une
-  ligne par `MenuScene.draw`
+  ligne par `MenuScene.draw`. Dessinée 4 fois plus grande puis réduite avec lissage (images
+  de marche calculées une fois, en cache)
 
 ## Environnement local
 

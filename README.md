@@ -30,7 +30,8 @@ python3 -m venv .venv
 | `.venv/bin/python -m pygbag --build --template web/index.tmpl .` | Version navigateur dans `build/web/` (sans `--build` : serveur local sur http://localhost:8000) |
 | `build_windows.bat` (sous Windows, depuis un dossier `C:\...`) | Exe Windows autonome `dist\AimToLearn.exe` |
 
-Scores et progression : `scores.json` et `progress.json` à la racine du projet en
+Scores, progression et réglages (son coupé) : `scores.json`, `progress.json` et
+`settings.json` à la racine du projet en
 développement (ignorés par git), `%APPDATA%\AimToLearn` pour l'exe, stockage du navigateur
 (localStorage) pour la version web.
 

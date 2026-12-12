@@ -45,9 +45,14 @@ def _synthesize(notes: list[tuple[float, float]], rate: int, channels: int) -> b
 
 
 class SoundBank:
-    """Charge les sons au demarrage ; reste silencieux si l'audio est indisponible."""
+    """Charge les sons au demarrage ; reste silencieux si l'audio est indisponible.
 
-    def __init__(self) -> None:
+    Attributes:
+        muted: Vrai si le joueur a coupe le son (bouton du menu principal).
+    """
+
+    def __init__(self, muted: bool = False) -> None:
+        self.muted = muted
         self._sounds: dict[str, pygame.mixer.Sound] = {}
         try:
             if pygame.mixer.get_init() is None:
@@ -68,5 +73,5 @@ class SoundBank:
             name: Cle de SOUND_NOTES.
         """
         sound = self._sounds.get(name)
-        if sound is not None:
+        if sound is not None and not self.muted:
             sound.play()

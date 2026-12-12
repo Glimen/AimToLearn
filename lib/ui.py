@@ -1,5 +1,6 @@
 """Briques d'interface : polices, texte, fond, cartes, boutons."""
 
+import math
 from functools import lru_cache
 
 import pygame
@@ -159,3 +160,38 @@ class Button:
         pygame.draw.rect(surface, COLORS["button_hover" if hovered else "button"], face, border_radius=BUTTON_RADIUS)
         pygame.draw.rect(surface, COLORS["button_border"], face, 2, border_radius=BUTTON_RADIUS)
         draw_text(surface, self.label, 34, COLORS["text"], center=face.center)
+
+
+class SoundButton(Button):
+    """Bouton carre a icone d'enceinte : barree quand le son est coupe."""
+
+    def __init__(self, center: tuple[int, int], size: int = 56) -> None:
+        super().__init__("", center, size, size)
+
+    def draw(self, surface: pygame.Surface, muted: bool = False) -> None:
+        """Dessine le bouton (meme relief que Button) et l'enceinte, barree si muted."""
+        super().draw(surface)
+        hovered = self.rect.collidepoint(pygame.mouse.get_pos())
+        face = self.rect.inflate(BUTTON_HOVER_GROW, BUTTON_HOVER_GROW) if hovered else self.rect
+        # Coordonnees de l'icone en fraction de la face : elle suit l'agrandissement au survol
+        def at(fx: float, fy: float) -> tuple[int, int]:
+            return round(face.left + fx * face.width), round(face.top + fy * face.height)
+
+        color = COLORS["text"]
+        # Corps de l'enceinte (petit rectangle) et pavillon (trapeze)
+        pygame.draw.polygon(surface, color, [at(0.20, 0.38), at(0.34, 0.38), at(0.52, 0.22),
+                                             at(0.52, 0.78), at(0.34, 0.62), at(0.20, 0.62)])
+        if muted:
+            # Barre en diagonale sur toute l'icone, rouge pour etre comprise d'un coup d'oeil,
+            # cernee de sombre pour ressortir sur le bleu du bouton
+            for color, width in ((COLORS["shadow"], 9), (COLORS["miss"], 5)):
+                ends = (at(0.20, 0.22), at(0.80, 0.78))
+                pygame.draw.line(surface, color, *ends, width)
+                for end in ends:  # bouts arrondis
+                    pygame.draw.circle(surface, color, end, width // 2)
+        else:
+            # Deux ondes sonores, en lignes brisees : draw.arc epais laisse des trous
+            for radius in (0.13, 0.25):
+                points = [at(0.52 + radius * math.cos(a / 10), 0.50 + radius * math.sin(a / 10))
+                          for a in range(-9, 10)]
+                pygame.draw.lines(surface, color, False, points, 3)

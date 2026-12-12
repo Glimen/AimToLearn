@@ -27,6 +27,7 @@ from game.scene_manager import SceneManager
 from game.scenes.menu import MenuScene
 from lib.logger import get_logger
 from lib.sound import SoundBank
+from lib.storage import load_muted
 
 logger = get_logger(__name__)
 
@@ -41,7 +42,7 @@ async def main() -> None:
     if not await play_splash_async(clock):
         pygame.quit()
         return
-    manager = SceneManager(SoundBank())
+    manager = SceneManager(SoundBank(muted=load_muted()))
     manager.go_to(MenuScene(manager))
 
     while manager.running:

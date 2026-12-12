@@ -8,6 +8,9 @@ dans `version.py` et prend +1 à chaque commit depuis la 0.0.6.
 
 ### Jeu
 - Bilan de niveau : le bouton « Terminer » devient « Abandonner »
+- Menu principal : un bouton en haut à droite coupe ou remet le son (enceinte barrée quand il
+  est coupé) ; le choix est gardé d'une partie à l'autre
+- Menu principal : le numéro de version s'affiche en bas à droite
 
 ### Maintenance
 - `version.py` : seule source de la version ; le build de l'exe (`release.yml`, ex-`windows-exe.yml`)

@@ -1,4 +1,4 @@
-"""Persistance des sauvegardes : tableau des scores et progression.
+"""Persistance des sauvegardes : tableau des scores, progression et reglages.
 
 Chaque sauvegarde est un document JSON identifie par un nom :
 - Desktop : fichier <nom>.json a la racine du projet (dans %APPDATA%\\AimToLearn pour l'exe).
@@ -16,6 +16,7 @@ logger = get_logger(__name__)
 
 SCORES = "scores"
 PROGRESS = "progress"
+SETTINGS = "settings"
 
 
 def load_entries() -> list[dict]:
@@ -69,6 +70,26 @@ def save_progress(unlocked: int) -> None:
         unlocked: Index du niveau.
     """
     _save_json(PROGRESS, {"unlocked": unlocked})
+
+
+def load_muted() -> bool:
+    """Charge le choix du joueur de couper le son.
+
+    Returns:
+        Vrai si le son est coupe, Faux par defaut ou en cas de probleme.
+    """
+    data = _load_json(SETTINGS)
+    muted = data.get("muted") if isinstance(data, dict) else None
+    return muted if isinstance(muted, bool) else False
+
+
+def save_muted(muted: bool) -> None:
+    """Enregistre le choix du joueur de couper le son.
+
+    Args:
+        muted: Vrai si le son est coupe.
+    """
+    _save_json(SETTINGS, {"muted": muted})
 
 
 # --- Lecture / ecriture generiques ------------------------------------------------
