@@ -150,7 +150,10 @@ config = {
     xtermjs : "{{cookiecutter.xtermjs}}" ,
     _sdl2 : "canvas",
     user_canvas : 0,
-    user_canvas_managed : 0,
+    // 1 : la page gere la taille du canvas (CSS de #canvas plus bas). Le calcul de pygbag
+    // lit le rapport largeur/hauteur du canvas quand il fait encore 1x1 px si le jeu n'a pas
+    // fini de s'initialiser : l'image etait alors etiree en carre, de temps en temps
+    user_canvas_managed : 1,
     gui_divider : 2,
     ume_block : {{cookiecutter.ume_block}},
     can_close : {{cookiecutter.can_close}},
@@ -246,6 +249,15 @@ function show_click_prompt() {
             bottom: 0;
             left: 0;
             right: 0;
+        }
+
+        /* Canvas du jeu : le plus grand possible dans la fenetre, sans deformer l'image
+           (rapport largeur/hauteur du jeu garde, bandes noires sur les cotes au besoin).
+           Centre dans les deux sens : position absolute (bords a 0, ci-dessus) + margin auto */
+        #canvas {
+            width: min(100vw, calc(100vh * {{cookiecutter.width}} / {{cookiecutter.height}}));
+            height: min(100vh, calc(100vw * {{cookiecutter.height}} / {{cookiecutter.width}}));
+            margin: auto;
         }
 
         body {
