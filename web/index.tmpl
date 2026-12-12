@@ -70,10 +70,11 @@ async def custom_site():
         __import__(__name__).__file__ = main
 
         # now make a prompt
-        # \u00e9 plutot qu'un accent : ce bloc Python est lu en Latin-1 par
-        # pythons.js, un caractere UTF-8 s'afficherait mal
+        # Le texte est pose cote JS (show_click_prompt) : une chaine accentuee
+        # passee de Python a JS par platform.window arrive en mojibake
+        # ("\u00c3\u00a9"), le pont relit ses octets UTF-8 en Latin-1
         msg  = "Cliquez ou touchez l'\u00e9cran pour commencer"
-        platform.window.infobox.innerText = msg
+        platform.window.show_click_prompt()
         print("\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\n"*4)
 
         while not platform.window.MM.UME:
@@ -166,6 +167,12 @@ config = {
 function show_infobox() {
     infobox.style.display = "block";
 
+}
+
+// Invite au clic, appelee depuis le bloc Python ci-dessus. é : echappement
+// JS, le texte reste juste quel que soit l'encodage avec lequel la page est lue
+function show_click_prompt() {
+    infobox.innerText = "Cliquez ou touchez l'écran pour commencer";
 }
 
 </script>
