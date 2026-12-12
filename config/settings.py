@@ -54,6 +54,9 @@ WEIGHT_SPEED: float = 0.3
 # Debit selon la loi de Fitts (bits/s) considere comme 100 % de vitesse.
 # Un utilisateur a l'aise se situe vers 3-5 bits/s, un debutant plutot vers 1-2.
 REFERENCE_THROUGHPUT: float = 3.0
+# Loi de Steering (suivre un chemin) : difficulte L / W multipliee par ce facteur pour
+# etre comparable aux bits de Fitts (un geste de meme duree vaut a peu pres autant)
+STEERING_SCALE: float = 0.25
 
 # --- Tableau des scores ---
 SCOREBOARD_SIZE: int = 10
@@ -93,4 +96,9 @@ COLORS: dict[str, tuple[int, ...]] = {
     "scrollbar": (70, 80, 100),
     "highlight": (255, 210, 80),
     "grid": (55, 62, 80),
+    "good": (70, 190, 100),  # cible a cliquer (feu vert, lasso, chemin)
+    "forbidden": (215, 55, 55),  # cible interdite, barree de blanc
+    "window": (225, 230, 240),  # fausse fenetre et menu contextuel
+    "window_title": (60, 110, 200),
+    "menu_hover": (200, 215, 245),
 }

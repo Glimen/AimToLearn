@@ -9,10 +9,12 @@ from game.scoring import Session
 from lib.storage import load_progress
 from lib.ui import Button, draw_background, draw_text, draw_title
 
-COLUMN_OFFSET = 200  # ecart horizontal entre le centre de l'ecran et chaque colonne
-BUTTON_WIDTH = 370
-ROW_HEIGHT = 62
-GRID_TOP = 170
+COLUMNS = 3
+COLUMN_STEP = 410  # ecart horizontal entre deux colonnes
+BUTTON_WIDTH = 390
+BUTTON_HEIGHT = 48
+ROW_HEIGHT = 56
+GRID_TOP = 165
 
 
 class LevelSelectScene(Scene):
@@ -22,16 +24,17 @@ class LevelSelectScene(Scene):
         super().__init__(manager)
         # Borne au nombre de niveaux : une sauvegarde d'une version plus longue reste utilisable
         unlocked = min(load_progress(), len(LEVELS) - 1)
-        rows = (len(LEVELS) + 1) // 2
+        rows = -(-len(LEVELS) // COLUMNS)  # division arrondie au-dessus
         cx = SCREEN_WIDTH // 2
         self.level_buttons: list[Button] = []
         for i, level in enumerate(LEVELS):
-            # Remplissage par colonne : niveaux 1 a 7 a gauche, 8 a 13 a droite
+            # Remplissage par colonne, de gauche a droite : l'ordre se lit de haut en bas
             column, row = divmod(i, rows)
-            center = (cx + (2 * column - 1) * COLUMN_OFFSET, GRID_TOP + row * ROW_HEIGHT)
-            self.level_buttons.append(Button(f"{i + 1}. {level.name}", center, BUTTON_WIDTH, enabled=i <= unlocked))
-        self.warning_y = GRID_TOP + rows * ROW_HEIGHT + 5
-        self.back_button = Button("Retour", (cx, self.warning_y + 60))
+            center = (cx + round((column - (COLUMNS - 1) / 2) * COLUMN_STEP), GRID_TOP + row * ROW_HEIGHT)
+            label = f"{i + 1}. {level.name}"
+            self.level_buttons.append(Button(label, center, BUTTON_WIDTH, BUTTON_HEIGHT, enabled=i <= unlocked))
+        self.warning_y = GRID_TOP + rows * ROW_HEIGHT - 5
+        self.back_button = Button("Retour", (cx, self.warning_y + 50), height=BUTTON_HEIGHT)
 
     def handle_event(self, event: pygame.event.Event) -> None:
         """Clic sur un niveau debloque, ou retour au menu (bouton ou Echap)."""
@@ -45,7 +48,7 @@ class LevelSelectScene(Scene):
             if button.is_clicked(event):
                 from game.scenes.level import LevelScene
 
-                self.manager.go_to(LevelScene(self.manager, Session(start_level=index), index))
+                self.manager.go_to(LevelScene(self.manager, Session(start_level=index), index, from_select=True))
                 return
 
     def draw(self, surface: pygame.Surface) -> None:

@@ -38,3 +38,33 @@ def insert_score(
     index = next((i for i, e in enumerate(ranked) if e["points"] < points), len(ranked))
     ranked.insert(index, {"name": name, "points": points, "levels": levels})
     return ranked[:size], (index if index < size else None)
+
+
+# Mot a recopier pour confirmer un effacement : evite d'effacer par erreur
+CONFIRMATION_WORD = "EFFACER"
+
+
+def is_confirmed(typed: str, word: str = CONFIRMATION_WORD) -> bool:
+    """Indique si le texte tape confirme l'effacement (majuscules et espaces autour ignores).
+
+    Args:
+        typed: Texte saisi par le joueur.
+        word: Mot attendu.
+
+    Returns:
+        True si le texte est le mot attendu.
+    """
+    return typed.strip().upper() == word.upper()
+
+
+def remove_entry(entries: list[dict], index: int) -> list[dict]:
+    """Retire un score du tableau, sans modifier la liste recue.
+
+    Args:
+        entries: Entrees actuelles du tableau, dans l'ordre affiche.
+        index: Rang (index) du score a retirer.
+
+    Returns:
+        Le tableau sans ce score (inchange si l'index n'existe pas).
+    """
+    return [e for i, e in enumerate(entries) if i != index]

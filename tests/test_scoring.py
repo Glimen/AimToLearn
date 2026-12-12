@@ -24,7 +24,7 @@ class LevelScoreTest(unittest.TestCase):
 
     def test_perfect_level(self) -> None:
         stats = LevelStats(total_targets=15, clicks=15, clicks_on_target=15, hits=15)
-        stats.samples = [(700, 100, 1.0)] * 15  # log2(8) = 3 bits/s = reference
+        stats.samples = [(3.0, 1.0)] * 15  # 3 bits en 1 s = reference
         score = compute_level_score(stats, reference_throughput=3.0)
         self.assertAlmostEqual(score.precision, 1.0)
         self.assertAlmostEqual(score.completion, 1.0)
@@ -34,7 +34,7 @@ class LevelScoreTest(unittest.TestCase):
 
     def test_speed_is_capped(self) -> None:
         stats = LevelStats(total_targets=1, clicks=1, clicks_on_target=1, hits=1)
-        stats.samples = [(700, 100, 0.1)]  # 30 bits/s
+        stats.samples = [(3.0, 0.1)]  # 30 bits/s
         self.assertEqual(compute_level_score(stats, reference_throughput=3.0).speed, 1.0)
 
     def test_no_click_no_crash(self) -> None:
@@ -46,7 +46,7 @@ class LevelScoreTest(unittest.TestCase):
     def test_threshold_is_strict(self) -> None:
         # precision 1 (0.4) + completion 5/6 (0.25) + vitesse 0 = 0.65 pile -> pas assez
         stats = LevelStats(total_targets=6, clicks=1, clicks_on_target=1, hits=5)
-        stats.samples = [(0, 100, 1.0)]  # distance nulle -> 0 bit
+        stats.samples = [(0.0, 1.0)]  # distance nulle -> 0 bit
         score = compute_level_score(stats)
         self.assertTrue(math.isclose(score.global_score, 0.65))
         self.assertFalse(score.passed)
@@ -58,7 +58,7 @@ class SessionTest(unittest.TestCase):
     def test_summary_uses_last_attempt(self) -> None:
         bad = compute_level_score(LevelStats(total_targets=10, clicks=10, clicks_on_target=0, missed=10))
         good_stats = LevelStats(total_targets=10, clicks=10, clicks_on_target=10, hits=10)
-        good_stats.samples = [(700, 100, 1.0)] * 10  # vitesse non nulle : au-dessus du seuil
+        good_stats.samples = [(3.0, 1.0)] * 10  # vitesse non nulle : au-dessus du seuil
         good = compute_level_score(good_stats)
         session = Session()
         session.record(0, bad)

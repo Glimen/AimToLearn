@@ -1,8 +1,9 @@
 # AimToLearn
 
 Jeu éducatif du studio Copper Tortoise pour apprendre à utiliser la souris avec précision :
-13 niveaux progressifs (taille, mouvement, durée de vie, formes, double-clic, clic droit,
-glisser-déposer, molette, précision), une démonstration du geste avant chaque niveau, des
+24 niveaux progressifs (taille, bords, ordre, cibles interdites, mouvement, durée de vie,
+info-bulle, double-clic, clic droit, menu contextuel, formes, clic maintenu, glisser-déposer,
+chemin à suivre, curseur, redimensionnement de fenêtre, sélection au lasso, molette, précision), une démonstration du geste avant chaque niveau, des
 scores de précision, de vitesse (loi de Fitts) et global, et un tableau des meilleurs scores.
 
 Jouer dans le navigateur : https://glimen.github.io/AimToLearn/ ; exe Windows dans les
@@ -55,8 +56,10 @@ décrire les changements dans `CHANGELOG.md`, committer, puis
 - `main.py` : point d'entrée (boucle asynchrone, exigée par pygbag) ; `version.py` : version
 - `config/` : réglages (`settings.py`) et définition des niveaux (`levels.py`)
 - `game/` : déroulement d'un niveau, cibles, scores, progression, démonstration, rendu ;
+  `game/rounds/` : un fichier par geste à mise en scène propre (menu, chemin, lasso...) ;
   `game/scenes/` : un écran par fichier
-- `lib/` : briques réutilisables (géométrie, interface, son, stockage, journal)
+- `lib/` : briques réutilisables (géométrie, interface, fenêtre de confirmation, son, stockage,
+  journal)
 - `web/index.tmpl` : page d'accueil de la version navigateur
 - `vendor/copper_tortoise_identity/` : splash du studio (sous-module, tag figé)
 - `tests/` : tests `unittest`

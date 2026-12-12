@@ -51,7 +51,7 @@ class ClickTest(unittest.TestCase):
         stats = game_round.stats
         self.assertEqual((stats.clicks, stats.clicks_on_target, stats.hits), (4, 3, 3))
         self.assertEqual(len(stats.samples), 3)
-        self.assertAlmostEqual(stats.samples[0][2], 0.5)
+        self.assertAlmostEqual(stats.samples[0][1], 0.5)
 
     def test_wrong_button(self) -> None:
         game_round = make_round()

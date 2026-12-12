@@ -91,3 +91,56 @@ def contains_point(shape: str, cx: float, cy: float, size: float, px: float, py:
     if shape == "circle":
         return math.hypot(px - cx, py - cy) <= size / 2
     return point_in_polygon(px, py, shape_polygon(shape, cx, cy, size))
+
+
+def distance_to_segment(px: float, py: float, a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Distance du point (px, py) au segment [a, b].
+
+    Args:
+        px: Abscisse du point.
+        py: Ordonnee du point.
+        a: Premiere extremite du segment.
+        b: Seconde extremite du segment.
+
+    Returns:
+        La distance en pixels.
+    """
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length2 = dx * dx + dy * dy
+    if length2 == 0:
+        return math.hypot(px - a[0], py - a[1])
+    # Projection du point sur la droite, bornee aux extremites du segment
+    t = min(max(((px - a[0]) * dx + (py - a[1]) * dy) / length2, 0.0), 1.0)
+    return math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy))
+
+
+def distance_to_polyline(px: float, py: float, points: list[tuple[float, float]]) -> float:
+    """Distance du point (px, py) a une ligne brisee (au moins deux points).
+
+    Args:
+        px: Abscisse du point.
+        py: Ordonnee du point.
+        points: Sommets de la ligne brisee, dans l'ordre.
+
+    Returns:
+        La distance au segment le plus proche.
+    """
+    return min(distance_to_segment(px, py, a, b) for a, b in zip(points, points[1:]))
+
+
+def circle_touches_area(cx: float, cy: float, radius: float, area: Area) -> bool:
+    """Indique si un disque touche un rectangle (comme une selection au lasso).
+
+    Args:
+        cx: Abscisse du centre du disque.
+        cy: Ordonnee du centre du disque.
+        radius: Rayon du disque.
+        area: Rectangle.
+
+    Returns:
+        True si le disque et le rectangle se chevauchent.
+    """
+    # Point du rectangle le plus proche du centre
+    nx = min(max(cx, area.x), area.x + area.w)
+    ny = min(max(cy, area.y), area.y + area.h)
+    return math.hypot(cx - nx, cy - ny) <= radius

@@ -11,7 +11,10 @@ Idées évoquées pendant le développement et pas encore traitées.
   - vitesse de référence `REFERENCE_THROUGHPUT` (3 bits/s = 100 %) ;
   - poids des scores (40 % précision / 30 % complétion / 30 % vitesse) ;
   - seuil de passage (plus de 65 %) ;
-  - tailles, vitesses et durées de vie des cibles (`config/levels.py`).
+  - tailles, vitesses et durées de vie des cibles (`config/levels.py`) ;
+  - nouveaux niveaux : durée du survol et de l'appui maintenu (`dwell_time`), tolérance du
+    redimensionnement et de la marque du curseur, largeur du chemin, facteur `STEERING_SCALE`
+    qui ramène la vitesse du chemin à l'échelle de Fitts.
 - [ ] **Écran de consigne**, options proposées mais non retenues pour l'instant :
   - bouton "Commencer" au lieu de "clique n'importe où" (évite de lancer le niveau par erreur) ;
   - aperçu de la cible et du nombre de cibles ;

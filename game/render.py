@@ -62,17 +62,32 @@ def draw_shape(
         pygame.draw.polygon(surface, outline, points, OUTLINE_WIDTH)
 
 
-def draw_target(surface: pygame.Surface, target: Target, offset_y: float, show_timer: bool = True) -> None:
-    """Dessine une cible et, si elle expire, l'arc du temps restant.
+def draw_target(
+    surface: pygame.Surface,
+    target: Target,
+    offset_y: float,
+    show_timer: bool = True,
+    color: tuple[int, ...] | None = None,
+) -> None:
+    """Dessine une cible (rouge barree si interdite, numerotee si besoin) et l'arc du temps restant.
 
     Args:
         surface: Surface cible.
         target: Cible a dessiner.
         offset_y: Defilement vertical a retrancher (niveau molette).
         show_timer: False pour masquer l'arc (niveau avec leurres : il designerait la cible).
+        color: Couleur de remplissage (None = couleur des cibles).
     """
+    # Import local : render_widgets s'appuie lui-meme sur draw_shape de ce module
+    from game.render_widgets import draw_forbidden, draw_label
+
     y = target.y - offset_y
-    draw_shape(surface, target.shape, target.x, y, target.size, COLORS["target"], COLORS["target_outline"])
+    if target.forbidden:
+        draw_forbidden(surface, target.x, y, target.size)
+    else:
+        draw_shape(surface, target.shape, target.x, y, target.size, color or COLORS["target"], COLORS["target_outline"])
+    if target.label:
+        draw_label(surface, target.x, y, target.size, target.label)
     if show_timer and target.lifetime is not None:
         radius = target.size / 2 + TIMER_GAP
         rect = pygame.Rect(0, 0, radius * 2, radius * 2)

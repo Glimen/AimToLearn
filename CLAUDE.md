@@ -1,6 +1,6 @@
 # Projet : AimToLearn
 
-Jeu éducatif du studio Copper Tortoise pour apprendre la souris (13 niveaux, scores de
+Jeu éducatif du studio Copper Tortoise pour apprendre la souris (24 niveaux, scores de
 précision, de vitesse et global). Desktop (pygame-ce), navigateur (pygbag, GitHub Pages) et
 exe Windows (PyInstaller). Ce fichier est le contexte de référence du projet, versionné avec
 le code ; commandes et CI dans `README.md`, idées en attente dans `TODO.md`. Règles communes
@@ -13,12 +13,17 @@ aux projets du studio : `CONVENTIONS.md` du dépôt du splash (copper_tortoise_i
 - `main.py` : point d'entrée seulement. Boucle **asynchrone** (`asyncio`) : obligatoire pour
   pygbag, qui doit rendre la main au navigateur à chaque image ; sans effet en desktop
 - `config/settings.py` : constantes (affichage, règles, scores, couleurs `COLORS`) ;
-  `config/levels.py` : les 13 niveaux (`LevelConfig`)
-- `game/` : logique d'un niveau (`round.py`), cibles, scores (loi de Fitts), progression,
-  tableau des scores, démonstration du geste (`demo.py`, calculée à partir du temps écoulé,
-  sans état), rendu et effets ; `game/scenes/` : un écran par fichier
-- `lib/` : géométrie, interface, son, stockage (fichiers JSON en desktop, localStorage en
-  web), journal (`logger.py`)
+  `config/levels.py` : les 24 niveaux (`LevelConfig`), du plus simple au plus dur
+- `game/` : logique d'un niveau (`round.py` : clics, glisser, molette ; `rounds/` : une
+  sous-classe par geste à mise en scène propre, menu, chemin, lasso..., créée par
+  `create_round`), cibles, scores (loi de Fitts, loi de Steering pour le chemin), progression,
+  tableau des scores, démonstration du geste (`demo.py` et `demo_widgets.py`, calculée à
+  partir du temps écoulé, sans état), rendu (`render.py`, `render_widgets.py` pour les faux
+  éléments d'interface) et effets ; `game/scenes/` : un écran par fichier
+- Cibles interdites (rouges) toujours barrées de blanc : lisibles sans distinguer le rouge
+  du vert
+- `lib/` : géométrie, interface, fenêtre de confirmation à mot recopié (`dialog.py`), son,
+  stockage (fichiers JSON en desktop, localStorage en web), journal (`logger.py`)
 - Tests : logique pure, bibliothèque standard seulement (pas de pygame)
 
 ## Conventions de code

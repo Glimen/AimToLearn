@@ -23,6 +23,8 @@ class Target:
     lifetime: float | None = None
     shapes: tuple[str, ...] = ()  # formes possibles lors d'un changement de forme
     morph_interval: float | None = None
+    forbidden: bool = False  # cible interdite (rouge) : ne pas cliquer
+    label: str = ""  # numero affiche sur la cible (series)
     age: float = 0.0
     _morph_timer: float = field(default=0.0, repr=False)
 

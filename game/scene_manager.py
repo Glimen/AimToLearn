@@ -20,6 +20,9 @@ class Scene:
     def draw(self, surface: pygame.Surface) -> None:
         """Dessine l'ecran."""
 
+    def leave(self) -> None:
+        """Appele quand on quitte l'ecran : rend ce qu'il a modifie (curseur, capture de la souris)."""
+
 
 class SceneManager:
     """Detient l'ecran courant et les ressources partagees.
@@ -37,4 +40,5 @@ class SceneManager:
 
     def go_to(self, scene: Scene) -> None:
         """Change d'ecran."""
+        self.current.leave()
         self.current = scene

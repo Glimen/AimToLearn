@@ -14,11 +14,19 @@ import pygame
 from config.levels import (
     GESTURE_DOUBLE_CLICK,
     GESTURE_DRAG,
+    GESTURE_HOLD,
+    GESTURE_HOVER,
+    GESTURE_LASSO,
+    GESTURE_MENU,
+    GESTURE_PATH,
+    GESTURE_RESIZE,
     GESTURE_RIGHT_CLICK,
     GESTURE_SCROLL,
+    GESTURE_SLIDER,
     LevelConfig,
 )
 from config.settings import COLORS
+from game.demo_widgets import SCENARIOS
 from game.effects import HIT_BURST_COLORS, PARTICLE_LIFETIME, ParticleBurst
 from game.render import draw_drop_zone, draw_grid, draw_lit_cell, draw_shape, draw_target
 from game.targets import Target
@@ -38,6 +46,13 @@ GESTURE_LABELS = {
     GESTURE_RIGHT_CLICK: "Clic droit",
     GESTURE_DRAG: "Garder appuyé",
     GESTURE_SCROLL: "Molette, puis clic",
+    GESTURE_HOLD: "Garder appuyé",
+    GESTURE_HOVER: "Sans cliquer",
+    GESTURE_PATH: "Sans cliquer",
+    GESTURE_MENU: "Droit, puis gauche",
+    GESTURE_LASSO: "Garder appuyé",
+    GESTURE_SLIDER: "Garder appuyé",
+    GESTURE_RESIZE: "Garder appuyé",
 }
 DEFAULT_GESTURE_LABEL = "Clic gauche"
 
@@ -83,7 +98,11 @@ class GestureDemo:
         """
         self.level = level
         self.target_shape = target_shape
-        self.duration = LOOP_DURATION.get(level.gesture, DEFAULT_LOOP_DURATION)
+        self.scenario_key = _scenario_key(level)
+        if self.scenario_key in SCENARIOS:
+            self.duration = SCENARIOS[self.scenario_key][1]
+        else:
+            self.duration = LOOP_DURATION.get(level.gesture, DEFAULT_LOOP_DURATION)
         self.t = 0.0
 
     def update(self, dt: float) -> None:
@@ -100,10 +119,27 @@ class GestureDemo:
         pygame.draw.rect(surface, COLORS["background"], rect, border_radius=12)
         pygame.draw.rect(surface, COLORS["scrollbar"], rect, 2, border_radius=12)
         area = pygame.Rect(rect.x, rect.y, rect.w - MOUSE_PANEL_WIDTH, rect.h)
-        frame = self._frame(area)
-
         # Les formes restent dans la zone d'animation (utile pour le defilement)
         surface.set_clip(area)
+        if self.scenario_key in SCENARIOS:
+            # Nouveaux gestes : le scenario dessine lui-meme sa scene
+            cursor, pressed, hit, hit_age = SCENARIOS[self.scenario_key][0](surface, area, self.t, self.level)
+            frame = DemoFrame(cursor=cursor, pressed=pressed, hit=hit, hit_age=hit_age)
+        else:
+            frame = self._frame(area)
+            self._draw_frame(surface, area, frame)
+        if frame.hit is not None:
+            _draw_burst(surface, frame.hit, frame.hit_age)
+        surface.set_clip(None)
+
+        _draw_cursor(surface, frame.cursor)
+        mouse_center = (rect.right - MOUSE_PANEL_WIDTH // 2, rect.centery - 15)
+        _draw_mouse(surface, mouse_center, frame.pressed)
+        label = GESTURE_LABELS.get(self.level.gesture, DEFAULT_GESTURE_LABEL)
+        draw_text(surface, label, 22, COLORS["text_dim"], center=(mouse_center[0], rect.bottom - 25))
+
+    def _draw_frame(self, surface: pygame.Surface, area: pygame.Rect, frame: DemoFrame) -> None:
+        """Dessine les formes d'une image des gestes de clic, glisser-deposer et molette."""
         if frame.zone is not None:
             draw_drop_zone(surface, frame.zone, 0)
         for decoy in frame.decoys:
@@ -115,15 +151,6 @@ class GestureDemo:
             draw_lit_cell(surface, frame.target, 0)
         elif frame.target is not None:
             draw_target(surface, frame.target, 0, show_timer=not self.level.decoys)
-        if frame.hit is not None:
-            _draw_burst(surface, frame.hit, frame.hit_age)
-        surface.set_clip(None)
-
-        _draw_cursor(surface, frame.cursor)
-        mouse_center = (rect.right - MOUSE_PANEL_WIDTH // 2, rect.centery - 15)
-        _draw_mouse(surface, mouse_center, frame.pressed)
-        label = GESTURE_LABELS.get(self.level.gesture, DEFAULT_GESTURE_LABEL)
-        draw_text(surface, label, 22, COLORS["text_dim"], center=(mouse_center[0], rect.bottom - 25))
 
     # --- Calcul des images, un scenario par geste ---------------------------------
 
@@ -143,6 +170,9 @@ class GestureDemo:
         hit_time = presses[-1]
 
         def target_pos(time: float) -> Point:
+            # Cible collee au bord droit (niveau des bords)
+            if lvl.edges:
+                return area.right - min(lvl.size, area.h) / 2, area.centery
             # Cible mobile : va-et-vient horizontal, d'autant plus rapide que le niveau l'est
             x = area.x + area.w * 0.65
             if lvl.speed:
@@ -222,6 +252,15 @@ class GestureDemo:
         elif t < click + PARTICLE_LIFETIME:
             frame.hit, frame.hit_age = target, t - click
         return frame
+
+
+def _scenario_key(level: LevelConfig) -> str:
+    """Cle du scenario de demonstration d'un niveau dans SCENARIOS ("" = scenarios de ce module)."""
+    if level.sequence:
+        return "sequence"
+    if level.forbidden_ratio:
+        return "forbidden"
+    return level.gesture
 
 
 def _draw_burst(surface: pygame.Surface, pos: Point, age: float) -> None:

@@ -7,6 +7,18 @@ dans `version.py` et prend +1 à chaque commit depuis la 0.0.6.
 ## [Non publié]
 
 ### Jeu
+- 11 nouveaux niveaux, rangés du plus simple au plus dur parmi les anciens (24 niveaux en
+  tout) : les bords, dans l'ordre, feu rouge feu vert, l'info-bulle, le menu (clic droit puis
+  choix d'une ligne), clic maintenu, petit glisser-déposer, suivre le chemin, le curseur,
+  redimensionner une fenêtre, sélection au lasso. Chacun a sa démonstration animée
+- Niveau des bords : la flèche ne peut plus sortir de la fenêtre pendant le niveau (version
+  desktop)
+- Choix du niveau : sur 3 colonnes. Une progression sauvegardée par une version précédente
+  garde son numéro de niveau, qui ne désigne plus forcément le même niveau
+- Consigne d'un niveau ouvert depuis le choix du niveau : un bouton « Changer de niveau »
+  (ou Échap) ramène au choix, en cas d'erreur de niveau
+- Tableau des scores : un bouton efface un score, un autre les efface tous ; il faut écrire
+  « EFFACER » pour confirmer
 - Bilan de niveau : le bouton « Terminer » devient « Abandonner »
 - Menu principal : un bouton en haut à droite coupe ou remet le son (enceinte barrée quand il
   est coupé) ; le choix est gardé d'une partie à l'autre
