@@ -9,7 +9,7 @@ from config.levels import GESTURE_DRAG, GESTURE_RIGHT_CLICK, GESTURE_SCROLL, LEV
 from config.settings import COLORS, END_OF_LEVEL_DELAY, HUD_HEIGHT, SCREEN_HEIGHT, SCREEN_WIDTH
 from game import round as rnd
 from game.demo import GestureDemo
-from game.effects import ParticleBurst
+from game.effects import HIT_BURST_COLORS, ParticleBurst
 from game.render import draw_drop_zone, draw_grid, draw_lit_cell, draw_shape, draw_target
 from game.scene_manager import Scene, SceneManager
 from game.scoring import Session, compute_level_score
@@ -93,7 +93,7 @@ class LevelScene(Scene):
             self.manager.sounds.play(sound)
         if pos is not None and outcome == rnd.HIT:
             # Cible touchee : gerbe aux couleurs de la cible, plus gratifiante qu'un anneau
-            self.particles.burst(pos[0], pos[1], (COLORS["target"], COLORS["target_ring"], COLORS["highlight"]))
+            self.particles.burst(pos[0], pos[1], HIT_BURST_COLORS)
         elif pos is not None and outcome in (rnd.MISS, rnd.DECOY, rnd.WRONG_BUTTON):
             self.markers.append(_Marker(pos[0], pos[1], COLORS["miss"]))
         message = self._message_for(outcome)

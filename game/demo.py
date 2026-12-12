@@ -6,6 +6,7 @@ les caracteristiques du niveau, et un pictogramme de souris montre le bouton uti
 """
 
 import math
+import random
 from dataclasses import dataclass, field
 
 import pygame
@@ -18,12 +19,14 @@ from config.levels import (
     LevelConfig,
 )
 from config.settings import COLORS
+from game.effects import HIT_BURST_COLORS, PARTICLE_LIFETIME, ParticleBurst
 from game.render import draw_drop_zone, draw_grid, draw_lit_cell, draw_shape, draw_target
 from game.targets import Target
 from lib.ui import draw_text
 
 PRESS_TIME = 0.12  # duree d'affichage d'un bouton enfonce (s)
-RING_TIME = 0.4  # duree de l'anneau vert apres une reussite (s)
+BURST_STEP = 1 / 60  # pas de simulation de la gerbe, celui d'une image du jeu (s)
+BURST_SEED = 0  # graine fixe : la meme gerbe a chaque boucle
 MOUSE_PANEL_WIDTH = 150  # largeur reservee au pictogramme de souris, a droite
 
 # Duree d'une boucle d'animation selon le geste (s)
@@ -53,7 +56,8 @@ class DemoFrame:
     target: Target | None = None
     decoys: list[Target] = field(default_factory=list)
     zone: Target | None = None
-    ring: Point | None = None  # anneau vert de reussite
+    hit: Point | None = None  # point d'impact de la gerbe de reussite
+    hit_age: float = 0.0  # temps ecoule depuis l'impact (s)
 
 
 def _lerp(a: Point, b: Point, ratio: float) -> Point:
@@ -111,8 +115,8 @@ class GestureDemo:
             draw_lit_cell(surface, frame.target, 0)
         elif frame.target is not None:
             draw_target(surface, frame.target, 0, show_timer=not self.level.decoys)
-        if frame.ring is not None:
-            pygame.draw.circle(surface, COLORS["hit"], frame.ring, 22, 3)
+        if frame.hit is not None:
+            _draw_burst(surface, frame.hit, frame.hit_age)
         surface.set_clip(None)
 
         _draw_cursor(surface, frame.cursor)
@@ -155,8 +159,8 @@ class GestureDemo:
             frame.target = Target(
                 x=aim[0], y=aim[1], size=lvl.size, shape=self._shape_at(t), lifetime=lvl.lifetime, age=t
             )
-        elif t < hit_time + RING_TIME:
-            frame.ring = cursor
+        elif t < hit_time + PARTICLE_LIFETIME:
+            frame.hit, frame.hit_age = cursor, t - hit_time
         if lvl.decoys:
             # Leurres fixes, des autres formes que celle a chercher
             others = [s for s in lvl.shapes if s != self.target_shape]
@@ -196,8 +200,8 @@ class GestureDemo:
             target=Target(x=piece[0], y=piece[1], size=lvl.size, shape="circle"),
             zone=Target(x=zone_pos[0], y=zone_pos[1], size=lvl.zone_size, shape="square"),
         )
-        if release <= t < release + RING_TIME:
-            frame.ring = zone_pos
+        if release <= t < release + PARTICLE_LIFETIME:
+            frame.hit, frame.hit_age = zone_pos, t - release
         return frame
 
     def _scroll_frame(self, area: pygame.Rect) -> DemoFrame:
@@ -215,9 +219,22 @@ class GestureDemo:
         frame = DemoFrame(cursor=cursor, pressed=pressed)
         if t < click:
             frame.target = Target(x=target[0], y=target[1], size=lvl.size, shape="circle")
-        elif t < click + RING_TIME:
-            frame.ring = target
+        elif t < click + PARTICLE_LIFETIME:
+            frame.hit, frame.hit_age = target, t - click
         return frame
+
+
+def _draw_burst(surface: pygame.Surface, pos: Point, age: float) -> None:
+    """Dessine la gerbe de reussite du jeu, telle qu'elle est age secondes apres l'impact.
+
+    La gerbe est rejouee depuis l'impact a chaque image, par pas d'une image de jeu,
+    plutot que conservee d'une image a l'autre : la demonstration reste sans etat.
+    """
+    burst = ParticleBurst(random.Random(BURST_SEED))
+    burst.burst(pos[0], pos[1], HIT_BURST_COLORS)
+    for _ in range(int(age / BURST_STEP)):
+        burst.update(BURST_STEP)
+    burst.draw(surface)
 
 
 def _draw_cursor(surface: pygame.Surface, pos: Point) -> None:

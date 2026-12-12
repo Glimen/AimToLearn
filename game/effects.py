@@ -6,10 +6,14 @@ from dataclasses import dataclass
 
 import pygame
 
+from config.settings import COLORS
+
 PARTICLE_LIFETIME = 0.5  # duree de vie d'une particule (s)
 PARTICLE_SPEED = (220.0, 480.0)  # vitesse initiale min / max (px/s)
 PARTICLE_RADIUS = 8.0  # rayon initial ; la particule retrecit jusqu'a disparaitre
 PARTICLE_DRAG = 3.0  # freinage (par seconde) : la gerbe s'ouvre puis ralentit
+# Gerbe d'une cible touchee, aux couleurs de la cible (jeu et demonstration)
+HIT_BURST_COLORS = (COLORS["target"], COLORS["target_ring"], COLORS["highlight"])
 
 
 @dataclass
