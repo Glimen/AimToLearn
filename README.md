@@ -38,10 +38,15 @@ développement (ignorés par git), `%APPDATA%\AimToLearn` pour l'exe, stockage d
 
 ## Intégration continue (GitHub Actions)
 
-- **Version web** (`.github/workflows/web.yml`) : à chaque push sur `main`, tests puis build
-  pygbag publié sur GitHub Pages.
+Règle du studio : les tests se lancent en local avant de pousser
+(`python -m unittest discover -s tests -t .`) ; la version web compile sans eux, la release
+les lance avant de construire l'exe.
+
+- **Version web** (`.github/workflows/web.yml`) : à chaque push sur `main`, build pygbag publié
+  sur GitHub Pages, **sans les tests**.
 - **Exe Windows** (`.github/workflows/release.yml`) : en poussant un tag `vX.Y.Z` égal à
-  `__version__` de `version.py`, l'exe est construit et joint à une release GitHub ; lancé à la
+  `__version__` de `version.py`, tests (un échec bloque la release), puis l'exe est construit
+  et joint à une release GitHub ; lancé à la
   main, il reste en artefact du run. Secret requis : `SPLASH_REPO_TOKEN` (lecture seule sur le
   dépôt du splash, pour le sous-module).
 

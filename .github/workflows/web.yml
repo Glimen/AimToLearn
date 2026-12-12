@@ -1,5 +1,6 @@
-# Tests, build de la version navigateur (pygbag) et publication sur GitHub Pages
-# a chaque push sur main. Adresse : https://glimen.github.io/AimToLearn/
+# Build de la version navigateur (pygbag) et publication sur GitHub Pages a chaque push sur
+# main, sans les tests (regle du studio, CONVENTIONS.md de copper_tortoise_identity : tests en
+# local avant de pousser, et dans la CI de release). Adresse : https://glimen.github.io/AimToLearn/
 name: Version web
 
 on:
@@ -31,10 +32,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      # Les tests portent sur la logique pure : stdlib uniquement, pas besoin de pygame
-      - name: Tests
-        run: python -m unittest discover -s tests -t .
 
       # Version figee : c'est celle qui a ete testee en local.
       # --template : page d'accueil aux couleurs du splash (web/index.tmpl)

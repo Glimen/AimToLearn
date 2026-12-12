@@ -40,8 +40,11 @@ aux projets du studio : `CONVENTIONS.md` du dépôt du splash (copper_tortoise_i
 - **Version** : `__version__` dans `version.py`, seule source. +1 sur le dernier numéro à
   chaque commit (règle du studio du 2026-12-12, à partir de la 0.0.6)
 - Changements notables dans `CHANGELOG.md`, section `[Non publié]` jusqu'au prochain tag
-- Publier : tag `vX.Y.Z` égal à `__version__`, poussé ; `release.yml` construit l'exe et
-  refuse un tag différent
+- Publier : tag `vX.Y.Z` égal à `__version__`, poussé ; `release.yml` lance les tests,
+  construit l'exe et refuse un tag différent
+- Tests **en local** avant de pousser : la version web (`web.yml`, à chaque push sur `main`)
+  compile sans les tests, seule la release les lance (règle du studio du 2026-12-12, pour
+  économiser les minutes GitHub)
 
 ## Version navigateur (pygbag)
 
