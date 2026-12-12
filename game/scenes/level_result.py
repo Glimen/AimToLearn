@@ -37,7 +37,7 @@ class LevelResultScene(Scene):
             label = "Voir le bilan" if is_last else "Niveau suivant"
             self.next_button = Button(label, (cx, 500))
         self.retry_button = Button("Réessayer", (cx - 320, 600))
-        self.end_button = Button("Terminer", (cx + 320, 600))
+        self.end_button = Button("Abandonner", (cx + 320, 600))
         manager.sounds.play("success" if score.passed else "fail")
         # Sauvegarde immediate : le niveau suivant reste debloque meme si on quitte ici
         unlocked = load_progress()
